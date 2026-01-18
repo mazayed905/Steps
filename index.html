@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عداد الخطوات</title>
+
+<style>
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    text-align: center;
+    padding: 40px 15px;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+    font-size: 28px;
+  }
+
+  .steps {
+    font-size: 64px;
+    font-weight: bold;
+    margin: 30px 0;
+    color: #00ffcc;
+  }
+
+  button {
+    background: #00ffcc;
+    border: none;
+    color: #000;
+    padding: 14px 22px;
+    font-size: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin: 10px;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .info {
+    margin-top: 25px;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🚶‍♂️ عداد الخطوات</h1>
+<div>عدد خطواتك اليوم</div>
+
+<div class="steps" id="stepCount">0</div>
+
+<button onclick="requestPermission()">تشغيل العداد</button>
+<button onclick="resetSteps()">تصفير العداد</button>
+
+<div class="info">
+يعتمد العداد على مستشعر الحركة في الهاتف<br>
+يفضل حمل الهاتف أثناء المشي
+</div>
+
+<script>
+let steps = 0;
+let lastMagnitude = 0;
+let threshold = 12;
+
+function requestPermission() {
+  if (typeof DeviceMotionEvent !== 'undefined' &&
+      typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission()
+      .then(response => {
+        if (response === 'granted') {
+          startCounter();
+        } else {
+          alert('تم رفض الإذن');
+        }
+      });
+  } else {
+    startCounter();
+  }
+}
+
+function startCounter() {
+  window.addEventListener('devicemotion', function(event) {
+    let acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+
+    let magnitude = Math.sqrt(
+      acc.x * acc.x +
+      acc.y * acc.y +
+      acc.z * acc.z
+    );
+
+    if (Math.abs(magnitude - lastMagnitude) > threshold) {
+      steps++;
+      document.getElementById('stepCount').textContent = steps;
+    }
+
+    lastMagnitude = magnitude;
+  });
+}
+
+function resetSteps() {
+  steps = 0;
+  document.getElementById('stepCount').textContent = steps;
+}
+</script>
+
+</body>
+</html>
